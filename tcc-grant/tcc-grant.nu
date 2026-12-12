@@ -116,4 +116,5 @@ def main [
 
   sqlite3 $db $"INSERT OR REPLACE INTO access \(service, client, client_type, auth_value, auth_reason, auth_version, csreq, flags\) VALUES \('($service_key)', '($bundle_id)', ($client_type), 2, 4, 1, ($csreq), 0\);"
   print $"✓ Granted ($service) to ($bundle_id)"
+  if ($env.TCC_GRANT_CHANGED? | is-not-empty) { touch $env.TCC_GRANT_CHANGED }
 }

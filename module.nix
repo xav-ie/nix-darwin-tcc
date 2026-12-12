@@ -290,9 +290,16 @@ in
     system.activationScripts.postActivation.text = lib.mkAfter ''
       echo "Ensuring TCC permissions for ${cfg.user}..."
       ${dbVars}
+      export TCC_GRANT_CHANGED=/var/lib/nix-darwin/tcc-grant-changed
+      rm -f "$TCC_GRANT_CHANGED"
+      mkdir -p "$(dirname "$TCC_GRANT_CHANGED")"
       ${grantCommands lateApps}
-      sudo -u ${cfg.user} launchctl kickstart -k \
-        "gui/$(id -u ${cfg.user})/com.apple.tccd" 2>/dev/null || true
+      if [ -e "$TCC_GRANT_CHANGED" ]; then
+        sudo -u ${cfg.user} launchctl kickstart -k \
+          "gui/$(id -u ${cfg.user})/com.apple.tccd" 2>/dev/null || true
+        rm -f "$TCC_GRANT_CHANGED"
+      fi
+      unset TCC_GRANT_CHANGED
     '';
   };
 }
